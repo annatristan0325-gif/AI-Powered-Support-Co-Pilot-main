@@ -1,0 +1,345 @@
+{
+  "name": "ticket_create",
+  "nodes": [
+    {
+      "parameters": {
+        "tableId": "tickets",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "description",
+              "fieldValue": "={{$json.description}}"
+            },
+            {
+              "fieldId": "processed",
+              "fieldValue": "false"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ],
+      "id": "04458964-1666-4f33-98dd-5e7bd7e702e2",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "ZpARfTwC67MTZMlI",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "067dc3ed-6bce-4a1a-a361-dfe2e2a00223",
+              "name": "description",
+              "value": "={{$json.body?.description ?? $json.description}}",
+              "type": "string"
+            },
+            {
+              "id": "f0f4de7c-63d5-4b0f-b4ef-74ee3816507a",
+              "name": "category",
+              "value": "={{$json.category ?? null}}",
+              "type": "string"
+            },
+            {
+              "id": "169f60c3-0545-4364-8d66-89fc424675e0",
+              "name": "sentiment",
+              "value": "={{$json.sentiment ?? null}}",
+              "type": "string"
+            },
+            {
+              "id": "8794dc6e-ccdf-4e77-8719-2a06f1fb9c30",
+              "name": "processed",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "08329ee4-c214-44c0-a472-2ae2a9c8da45",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/ticket-process",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        32,
+        0
+      ],
+      "id": "f318a21b-d90e-426e-b297-18ec9ab5024f",
+      "name": "Webhook",
+      "webhookId": "fa6403d6-ed7d-43b6-bb65-37bdfd6ce5a1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ai-powered-support-co-pilot-yl5c.onrender.com/process-ticket",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "description",
+              "value": "={{$node['Create a row'].json.description}}"
+            },
+            {
+              "name": "ticket_id",
+              "value": "={{$node[\"Create a row\"].json.id}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        608,
+        0
+      ],
+      "id": "8079ebe3-c1b1-4b37-96f1-110189c93972",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "df1bc8eb-5d10-4a67-92fa-eb519db66dd3",
+              "name": "id",
+              "value": "={{$node[\"Create a row\"].json.id}}",
+              "type": "string"
+            },
+            {
+              "id": "61af29c6-9fa2-41c9-834b-82834a6c466b",
+              "name": "category",
+              "value": "={{$json.category}}",
+              "type": "string"
+            },
+            {
+              "id": "05980c97-de10-46cf-b33c-4d875cbdf79a",
+              "name": "sentiment",
+              "value": "={{$json.sentiment}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        816,
+        0
+      ],
+      "id": "38bdf470-8c91-4a5b-9f78-c2e412781655",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "tickets",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{$json.id}}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "category",
+              "fieldValue": "={{$json.category}}"
+            },
+            {
+              "fieldId": "sentiment",
+              "fieldValue": "={{$json.sentiment}}"
+            },
+            {
+              "fieldId": "processed",
+              "fieldValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "05314814-5fdd-4b18-ab78-41eaedeac56f",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "ZpARfTwC67MTZMlI",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "07bb39e1-e67e-4c42-b8c9-5043336c68b5",
+              "leftValue": "={{$json.sentiment}}",
+              "rightValue": "Negative",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1232,
+        0
+      ],
+      "id": "53264abf-52bf-46dc-850b-85c5bab541ea",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"email_sent\": true,\n  \"reason\": \"Negative sentiment detected\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1440,
+        -96
+      ],
+      "id": "3b1627d4-623d-4ac0-8106-308ff4a4c15f",
+      "name": "Simulated Email Notification"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Simulated Email Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1
+  },
+  "versionId": "8eabc2a9-2653-4990-80fe-82156c33f56a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "92d21508a13114587008db2282f1dfec7b1c8b8a4f8d9225521a284ceb9873fe"
+  },
+  "id": "voC52JiIz2vPq01gBx76H",
+  "tags": []
+}
